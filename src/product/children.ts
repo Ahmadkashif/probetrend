@@ -142,7 +142,7 @@ export function addChild(ws: Workspace, given: z.infer<typeof NewChild>) {
  */
 export function removeChild(ws: Workspace, child: Child) {
   db().transaction(() => {
-    const names = new Set([child.name]), renamed = db().prepare("select before, after from audit where workspace_id = ? and action = 'child.changed' order by id desc").all(ws.id) as { before: string; after: string }[];
+    const names = new Set([child.name]), renamed = db().prepare("select before, after from audit where workspace_id = ? and action = 'child.changed' and before is not null order by id desc").all(ws.id) as { before: string; after: string }[];
     for (const r of renamed) { const was = JSON.parse(r.before) as Child, now = JSON.parse(r.after) as Child; if (names.has(now.name)) names.add(was.name); }
     ws.data.remove("child", child.id);
     for (const other of ws.data.list<Child>("child", { limit: 5000 })) names.delete(other.name);
