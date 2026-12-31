@@ -3,7 +3,7 @@
 probetrend, first version. Checked December 31, 2026. Port 5216.
 
 ## Tests
-- Unit and API: 96 passed, 11 files, also from a clean copy with `npm ci`.
+- Unit and API: 99 passed, 12 files, from a clean copy with `npm ci` on January 1, 2027.
 - Browser: 18 passed, 9 journeys on laptop and phone, against a production build.
 - `npm audit`: 0 known problems.
 - A backup was restored into an empty folder, and an account in it could sign in and see its child.
