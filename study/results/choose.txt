@@ -1,0 +1,20 @@
+After a change in teaching:
+0.08 wrongly told   22% caught   90% on course right   96% said and came true    5%/11%   30%/46%   50%/67%   69%/84%   93%/96%
+0.12 wrongly told   19% caught   88% on course right   94% said and came true    5%/9%   29%/41%   50%/62%   70%/79%   94%/95%
+0.16 wrongly told   19% caught   87% on course right   92% said and came true    5%/9%   29%/40%   50%/58%   70%/77%   93%/94%
+0.2 wrongly told   19% caught   87% on course right   91% said and came true    5%/9%   29%/39%   50%/56%   70%/76%   94%/93%
+0.3 wrongly told   20% caught   86% on course right   88% said and came true    5%/9%   29%/38%   50%/55%   70%/73%   94%/92%
+
+6 0.1 0.08 wrongly told    6% worst   15% caught   66% by week 8   24% week 9.5
+6 0.1 0.12 wrongly told    8% worst   16% caught   68% by week 8   29% week 9.2
+6 0.1 0.2 wrongly told   10% worst   21% caught   71% by week 8   36% week 8.3
+6 0.15 0.08 wrongly told   10% worst   20% caught   73% by week 8   36% week 8.4
+6 0.15 0.12 wrongly told   12% worst   22% caught   75% by week 8   40% week 8.1
+6 0.15 0.2 wrongly told   15% worst   25% caught   77% by week 8   46% week 7.7
+6 0.2 0.08 wrongly told   15% worst   25% caught   79% by week 8   46% week 7.8
+6 0.2 0.12 wrongly told   17% worst   27% caught   80% by week 8   49% week 7.3
+6 0.2 0.2 wrongly told   21% worst   30% caught   82% by week 8   55% week 7.0
+3 in a row         wrongly told   26% caught   83% by week 8   55% week 6.9
+4 in a row         wrongly told   13% caught   70% by week 8   36% week 8.3
+middle of last 3   wrongly told   65% caught   99% by week 8   90% week 5.1
+plain trend line   wrongly told   58% caught   97% by week 8   86% week 5.1

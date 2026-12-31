@@ -1,0 +1,103 @@
+
+usual: 24 weeks, growth 1.3 give or take 0.7, spread 8
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend             11%    6%   73%   37%     8
+3 in a row             28%   19%   83%   57%     7
+4 in a row             13%    8%   70%   38%     8
+middle of last 3       74%   66%   99%   90%     5
+plain trend line       63%   54%   97%   88%     5
+
+steady scores: 24 weeks, growth 1.3 give or take 0.7, spread 5
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend              4%    1%   75%   33%     9
+3 in a row             24%   14%   88%   62%     6
+4 in a row             12%    6%   77%   45%     8
+middle of last 3       70%   60%  100%   95%     5
+plain trend line       52%   39%   99%   90%     5
+
+jumpy scores: 24 weeks, growth 1.3 give or take 0.7, spread 12
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend             14%    9%   71%   39%     8
+3 in a row             27%   20%   79%   55%     7
+4 in a row             14%   10%   64%   35%     8
+middle of last 3       73%   67%   98%   90%     5
+plain trend line       66%   57%   97%   87%     5
+
+short plan: 16 weeks, growth 1.3 give or take 0.7, spread 8
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend             13%    6%   82%   50%     7
+3 in a row             24%   15%   87%   60%     7
+4 in a row             11%    5%   73%   41%     8
+middle of last 3       73%   64%   99%   93%     5
+plain trend line       64%   53%   98%   89%     5
+
+school year: 34 weeks, growth 1.3 give or take 0.7, spread 8
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend              9%    4%   71%   30%     9
+3 in a row             30%   21%   82%   55%     7
+4 in a row             16%   11%   68%   36%     8
+middle of last 3       71%   64%   98%   89%     5
+plain trend line       61%   52%   97%   88%     5
+
+slow growth: 24 weeks, growth 0.8 give or take 0.5, spread 8
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend              8%    2%   74%   38%     8
+3 in a row             25%   13%   83%   58%     7
+4 in a row             11%    5%   70%   39%     8
+middle of last 3       74%   64%   99%   91%     5
+plain trend line       68%   55%   98%   87%     5
+
+one in five missed: 24 weeks, growth 1.3 give or take 0.7, spread 8
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend              9%    5%   70%   30%     9
+3 in a row             22%   15%   78%   47%     7
+4 in a row             11%    6%   62%   31%     9
+middle of last 3       71%   64%   99%   85%     6
+plain trend line       57%   48%   96%   81%     6
+
+one in twelve odd: 24 weeks, growth 1.3 give or take 0.7, spread 8
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend             12%    7%   74%   39%     8
+3 in a row             27%   20%   84%   57%     7
+4 in a row             15%   10%   69%   38%     8
+middle of last 3       72%   63%   99%   91%     5
+plain trend line       65%   58%   97%   87%     5
+
+good and bad spells: 24 weeks, growth 1.3 give or take 0.7, spread 8
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend             17%   12%   78%   43%     8
+3 in a row             37%   31%   88%   64%     6
+4 in a row             23%   18%   78%   48%     7
+middle of last 3       73%   66%   99%   90%     5
+plain trend line       63%   55%   98%   86%     5
+
+stops growing: 24 weeks, growth 1.3 give or take 0.7, spread 8
+                     wrongly told to change | of those clearly on course | caught by week 14 | by week 8 | middle week
+probetrend              0%    0%   64%   25%     9
+3 in a row              2%    0%   73%   44%     8
+4 in a row              0%    0%   59%   26%     9
+middle of last 3       25%    9%   95%   81%     5
+plain trend line       13%    0%   92%   75%     5
+
+Is the stated chance right? Usual, slow, jumpy and missed-week children, after 8 and 14 weeks
+0 to 20%     said    7%  came true    6%  (5585)
+20 to 40%    said   30%  came true   27%  (2544)
+40 to 60%    said   50%  came true   43%  (2247)
+60 to 80%    said   70%  came true   65%  (2193)
+80 to 100%   said   92%  came true   90%  (3431)
+
+Weekly from week 6 to 14: children told 'on course' who were
+told 1013 right   92%
+'About N more checks', said after 6 checks (2818 children): the real wait minus N, tenth -2, middle 1, ninetieth 9
+
+Teaching changed at week 9, slow before (0.5 a week). Weekly until 9 weeks after the change
+now works (2.4 a week): told to change again: bent line (ours) 8%, one line, change ignored 36%, 4 in a row 7%, 3 in a row 16%
+still doesn't (0.5 a week): told to change again: bent line (ours) 95%, one line, change ignored 99%, 4 in a row 47%, 3 in a row 71%
+
+Teaching changed at a week from 7 to 12, growth afterwards 1.5 give or take 0.8, weekly from 6 to 12 checks after the change
+wrongly told   20%  caught   88%  'on course' right   92%
+0 to 20%     said    5%  came true    9%  (5722)
+20 to 40%    said   29%  came true   36%  (1629)
+40 to 60%    said   50%  came true   56%  (1246)
+60 to 80%    said   70%  came true   74%  (1154)
+80 to 100%   said   93%  came true   94%  (2249)
