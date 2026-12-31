@@ -112,6 +112,17 @@ test("a deleted child is gone from the history, under old names too, and others 
   expect(all).toContain("Likes whales");
 });
 
+test("a renamed child can be deleted, and so can the next one", async () => {
+  const p = await signUp(), first = (await childWithCheck(p, "Ines")).child, second = (await childWithCheck(p, "Omar")).child;
+  await p.ok("PATCH", `/api/children/${first.id}`, { name: "Inez" });
+  await p.ok("PATCH", `/api/children/${second.id}`, { name: "Omer" });
+  await p.ok("DELETE", `/api/children/${first.id}`);
+  await p.ok("DELETE", `/api/children/${second.id}`);
+  expect((await p.ok("GET", "/api/children")).children).toEqual([]);
+  const kept = JSON.stringify(db().prepare("select * from audit where workspace_id = ?").all(p.ws));
+  for (const name of ["Ines", "Inez", "Omar", "Omer"]) expect(kept).not.toContain(name);
+});
+
 test("a finished child frees a place, and coming back needs one", async () => {
   const p = await signUp(), add = db().prepare("insert into child (id, workspace_id, name) values (?, ?, 'x')"), { child } = await p.ok("POST", "/api/children", { name: "Maya" });
   for (let i = 0; i < 59; i++) add.run(`full${i}`, p.ws);
