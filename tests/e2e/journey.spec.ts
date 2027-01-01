@@ -7,7 +7,8 @@ test.beforeEach(async ({ context }, info) => {
   await context.setExtraHTTPHeaders({ "x-forwarded-for": `10.1.${info.workerIndex}.${info.parallelIndex + info.testId.charCodeAt(0) + info.testId.charCodeAt(5)}` });
 });
 
-const ago = (weeks: number) => new Date(Date.now() - weeks * 604800_000).toISOString().slice(0, 10);
+/** The browser's day, some weeks back. */
+const ago = (weeks: number) => new Date(Date.now() - weeks * 604800_000).toLocaleDateString("en-CA");
 const ahead = (weeks: number) => ago(-weeks);
 const FLAT = [41, 47, 38, 44, 49, 40, 46, 43, 51, 45, 48];
 
@@ -169,6 +170,12 @@ test("a tutor sees only their own children; reset, export, delete", async ({ pag
   await expect(theirs.getByRole("button", { name: "Delete practice" })).toHaveCount(0);
   await theirs.goto("/app/history");
   await expect(theirs.getByText("only an owner can read it")).toBeVisible();
+  // The zone came from the browser when the workspace was made. Only an owner can change it.
+  const here = page.url(), zone = page.getByRole("combobox", { name: "Time zone" });
+  await page.goto("/app/settings"); await expect(zone).toHaveValue(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
+  await zone.selectOption("America/Los_Angeles"); await page.getByRole("button", { name: "Save time zone" }).click(); await expect(page.getByText("Saved.")).toBeVisible();
+  await page.reload(); await expect(zone).toHaveValue("America/Los_Angeles"); await page.goto(here);
+  await theirs.goto("/app/settings"); await expect(theirs.getByText("Pacific. An owner can change it.")).toBeVisible(); await expect(theirs.getByRole("combobox", { name: "Time zone" })).toHaveCount(0);
   await other.close();
 
   // Finish a child, bring them back, delete one.
