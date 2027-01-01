@@ -7,8 +7,9 @@ import { AddScore, ChildForm, GoalChangeForm, GoalForm, MakeLetter, ScoreRow, St
 import { addWeeks, sayDay, weeksBetween } from "@/engine/days";
 import { one } from "@/engine/judge";
 import { GROWTH } from "@/engine/kinds";
-import { childOf, type LetterRow, today, type Track, tracks, tutorsOf } from "@/product/children";
+import { childOf, type LetterRow, type Track, tracks, tutorsOf } from "@/product/children";
 import { pageWorkspace } from "@/server/page";
+import { today } from "@/server/zone";
 
 export const metadata: Metadata = { title: "Child" };
 
@@ -37,7 +38,7 @@ export default async function Page({ params }: PageProps<"/app/children/[id]">) 
   const ws = await pageWorkspace(), { id } = await params;
   const child = (() => { try { return childOf(ws, id); } catch { return null; } })();
   if (!child) notFound();
-  const day = today(), all = tracks(ws, child.id, day), letters = ws.data.list<LetterRow>("letter", { where: { child_id: child.id }, desc: true }), people = tutorsOf(ws), tutor = people.find((p) => p.id === child.tutor_id)?.name;
+  const day = today(ws), all = tracks(ws, child.id, day), letters = ws.data.list<LetterRow>("letter", { where: { child_id: child.id }, desc: true }), people = tutorsOf(ws), tutor = people.find((p) => p.id === child.tutor_id)?.name;
   return (
     <>
       <p className="back"><Link href="/app">This week</Link></p>

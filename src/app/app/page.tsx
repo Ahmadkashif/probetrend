@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Row, STATES } from "@/client/child-row";
 import { TodayForm } from "@/client/practice-forms";
-import { childrenOf, today, tracks, tutorsOf } from "@/product/children";
+import { childrenOf, tracks, tutorsOf } from "@/product/children";
 import { pageWorkspace } from "@/server/page";
+import { today } from "@/server/zone";
 
 export const metadata: Metadata = { title: "This week" };
 
 export default async function Page({ searchParams }: PageProps<"/app">) {
-  const ws = await pageWorkspace(), { tutor } = await searchParams, day = today();
+  const ws = await pageWorkspace(), { tutor } = await searchParams, day = today(ws);
   const people = tutorsOf(ws), many = ws.role === "owner" && people.length > 1, all = childrenOf(ws), mine = all.filter((c) => !c.finished && (!tutor || c.tutor_id === tutor)), done = all.filter((c) => c.finished);
   const rows = mine.map((child) => ({ child, tracks: tracks(ws, child.id, day) })), flat = rows.flatMap((r) => r.tracks.map((track) => ({ child: r.child, track }))), bare = rows.filter((r) => !r.tracks.length);
   return (

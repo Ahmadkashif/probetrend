@@ -4,7 +4,8 @@ import { kindOf, spreadFor } from "../engine/kinds.ts";
 import { record } from "../server/audit.ts";
 import { db } from "../server/db.ts";
 import type { Scoped } from "../server/scoped.ts";
-import { type Child, type GoalRow, today, tracks } from "./children.ts";
+import { type Child, type GoalRow, tracks } from "./children.ts";
+import { today } from "../server/zone.ts";
 
 type Kid = { name: string; note?: string; finished?: true; checks: { kind: string; goal: number; left: number; scores: number[]; steps?: [weeksAgo: number, "change" | "keep", string][] }[]; letter?: "parents" | "meeting" };
 
@@ -32,7 +33,7 @@ export const KIDS: Kid[] = [
 /** Fills a sample practice. Used by "try it with sample data" and by `npm run seed`. Every name and score is made up. */
 export function seedSample({ id, data }: { id: string; data: Scoped }) {
   const user = db().prepare("select u.id, u.name from member m join user u on u.id = m.userId where m.organizationId = ? limit 1").get(id) as { id: string; name: string } | undefined;
-  const practice = "Sample Reading Practice", now = today(), past: { day: string; action: string; subject: string; after?: unknown }[] = [];
+  const practice = "Sample Reading Practice", now = today({ id }), past: { day: string; action: string; subject: string; after?: unknown }[] = [];
   const log = (day: string, action: string, subject: string, after?: unknown) => past.push({ day, action, subject, after });
   db().transaction(() => {
     db().prepare("update organization set name = ? where id = ?").run(practice, id);

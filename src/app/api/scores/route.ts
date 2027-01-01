@@ -1,10 +1,11 @@
-import { goalOf, NewScores, putScore } from "@/product/children";
+import { goalOf, NewScores, notAhead, putScore } from "@/product/children";
 import { api } from "@/server/api";
 import { db } from "@/server/db";
 
 /** One day's scores for many children. All are saved, or none. */
 export const POST = api(async ({ ws, body }) => {
   const given = await body(NewScores);
+  notAhead(ws, given.day);
   let added = 0, changed = 0;
   db().transaction(() => {
     for (const s of given.scores) {

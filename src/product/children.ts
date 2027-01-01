@@ -7,6 +7,7 @@ import { db } from "../server/db.ts";
 import { notFound, Oops } from "../server/errors.ts";
 import { assertRoom } from "../server/plans.ts";
 import type { Workspace } from "../server/workspace.ts";
+import { today } from "../server/zone.ts";
 
 export type Child = { id: string; name: string; note: string; tutor_id: string | null; finished: number; created_at: string };
 export type GoalRow = Goal & { id: string; child_id: string; created_at: string };
@@ -15,12 +16,11 @@ export type StepRow = Step & { id: string; goal_id: string; by_name: string };
 export type LetterRow = { id: string; child_id: string; kind: "parents" | "meeting"; day: string; body: string; created_at: string };
 export type Track = { goal: GoalRow; scores: ScoreRow[]; steps: StepRow[]; judged: Judged };
 
-export const today = () => new Date().toISOString().slice(0, 10);
-/** Someone west of Greenwich may be a day behind us, someone east a day ahead. */
-const latest = () => new Date(Date.now() + 14 * 3600_000).toISOString().slice(0, 10);
+/** Nobody can write down a day that has not come yet where they are. */
+export function notAhead(ws: { id: string }, day: string) { if (day > today(ws)) throw new Oops(400, "That date is in the future"); }
 
 const Day = z.string().refine(isDay, "Choose a date");
-const Past = Day.refine((d) => d <= latest(), "That date is in the future").refine((d) => d >= "2000-01-01", "That date is too long ago");
+const Past = Day.refine((d) => d >= "2000-01-01", "That date is too long ago");
 const Points = z.number("Type a number").min(0, "Can't be under 0").max(10_000, "That number is too big");
 export const NewChild = z.object({ name: z.string().trim().min(1, "Type a first name or nickname").max(60), note: z.string().trim().max(500).default(""), tutor_id: z.string().max(60).nullish() });
 export const ChildChange = NewChild.partial().extend({ finished: z.boolean().optional() });
@@ -63,7 +63,7 @@ export function letterOf(ws: Workspace, id: string) {
   return { letter, child: childOf(ws, letter.child_id) };
 }
 
-export function tracks(ws: Pick<Workspace, "data">, childId: string, day = today()): Track[] {
+export function tracks(ws: Pick<Workspace, "data">, childId: string, day: string): Track[] {
   return ws.data.list<GoalRow>("goal", { where: { child_id: childId } }).map((goal) => {
     const scores = ws.data.list<ScoreRow>("score", { where: { goal_id: goal.id }, order: "day" }), steps = ws.data.list<StepRow>("step", { where: { goal_id: goal.id }, order: "day" });
     return { goal, scores, steps, judged: judge(goal, scores, steps, day) };
@@ -107,7 +107,7 @@ const low = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 export type Plan = { ready: { row: number; goal_id: string; child: string; check: string; day: string; score: number; was: number | null }[]; same: number; faults: { row: number; text: string }[] };
 /** Finds the child and check for each line. Children and goals must exist, because a score without a goal can't be judged. */
 export function matchSheet(ws: Workspace, lines: Line[]): Plan {
-  const out: Plan = { ready: [], same: 0, faults: [] }, seen = new Set<string>();
+  const out: Plan = { ready: [], same: 0, faults: [] }, last = today(ws), seen = new Set<string>();
   const kids = childrenOf(ws).filter((c) => !c.finished), goals = new Map(kids.map((c) => [c.id, ws.data.list<GoalRow>("goal", { where: { child_id: c.id } })]));
   for (const l of lines) {
     const fault = (text: string) => out.faults.push({ row: l.row, text }), found = kids.filter((c) => low(c.name) === low(l.child));
@@ -117,7 +117,7 @@ export function matchSheet(ws: Workspace, lines: Line[]): Plan {
     if (!hit.length) { fault(l.check ? `${l.child} has no check called ${l.check}. Set a goal for it first.` : `${l.child} has no goal yet.`); continue; }
     if (hit.length > 1) { fault(l.check ? `${l.child} has two checks called ${l.check}.` : `${l.child} has more than one check. Add a column called check.`); continue; }
     const g = hit[0], key = `${g.id} ${l.day}`;
-    if (l.day > latest() || l.day < "2000-01-01") { fault(`${l.day} is not a day that has been.`); continue; }
+    if (l.day > last || l.day < "2000-01-01") { fault(`${l.day} is not a day that has been.`); continue; }
     if (g.top !== null && l.score > g.top) { fault(`The top score for ${g.label} is ${g.top}.`); continue; }
     if (l.score > 10_000) { fault("That score is too big."); continue; }
     if (seen.has(key)) { fault(`${l.child} has two scores for ${g.label} on ${l.day}.`); continue; }

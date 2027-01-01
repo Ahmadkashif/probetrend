@@ -7,6 +7,8 @@ import { env } from "@/server/env";
 import { pageWorkspace } from "@/server/page";
 import { standing, usage } from "@/server/plans";
 import { workspacesOf } from "@/server/workspace";
+import { dayOf } from "@/server/zone";
+import { Zone } from "./zone";
 
 export const metadata: Metadata = { title: "Practice" };
 
@@ -22,6 +24,7 @@ export default async function Page() {
   const others = workspacesOf(ws.userId).filter((w) => w.id !== ws.id);
   if (ws.sample) return <><h1>Practice</h1><p>This is a sample practice. With an account you invite your tutors here, choose a plan, and download or delete everything.</p><p><Link className="button" href="/sign-up">Create an account</Link></p>
     <section aria-labelledby="people"><h2 id="people">People</h2><ul>{people.map((p) => <li key={p.id}>{p.name}, {p.role === "owner" ? "owner, sees every child" : "tutor, sees only their own children"}</li>)}</ul></section>
+    <Zone ws={ws} />
     <section aria-labelledby="plan"><h2 id="plan">Plans</h2><ul>{product.plans.map((p) => <li key={p.id}><b>{p.name}</b>, ${p.monthly} a month: {p.limits.members === 1 ? "one person" : `${p.limits.members} people`}, {p.limits.children} children</li>)}</ul></section></>;
   return (
     <>
@@ -47,9 +50,11 @@ export default async function Page() {
         {owner && <InviteForm />}
       </section>
 
+      <Zone ws={ws} />
+
       <section aria-labelledby="plan">
         <h2 id="plan">Plan</h2>
-        <p>{s.plan.name}{s.state === "trial" && s.billing && ` until ${s.trialEndsAt.slice(0, 10)}`}{s.state === "ended" && ", ended"}</p>
+        <p>{s.plan.name}{s.state === "trial" && s.billing && ` until ${dayOf(ws, s.trialEndsAt)}`}{s.state === "ended" && ", ended"}</p>
         <ul>{usage(ws.id).filter((u) => u.name !== "storageMb").map((u) => <li key={u.name}>{u.name === "members" ? "People" : "Children, not counting finished ones"}: {Math.ceil(u.used)} of {u.max}</li>)}</ul>
         {!s.billing && <p>Your free trial goes on for now. We will write before anything has to be paid.</p>}
         {owner && s.billing && (s.state === "paid"
