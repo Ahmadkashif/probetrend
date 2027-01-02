@@ -9,7 +9,9 @@ function verdict(name: string, p: Part): string {
   switch (j.state) {
     case "none": return "We have not taken this check yet.";
     case "early": return "It is too early to say how this is going. Single scores jump up and down, so we wait for at least six checks.";
-    case "unclear": return `The scores do not yet show whether ${name} will reach ${by}. We are carrying on and checking each week.`;
+    case "unclear": if (j.why === "old") return `The last check was on ${sayDay(j.last!.day)}, so we can't say now whether ${name} will reach ${by}. We will check again.`;
+      if (j.why === "slowed") return `${name} has grown more slowly in the last checks, so we can't say yet whether ${name} will reach ${by}. We are carrying on and checking each week.`;
+      return `The scores do not yet show whether ${name} will reach ${by}. We are carrying on and checking each week.`;
     case "on course": return `${name} is on course to reach ${by}.`;
     case "change": return `At the present rate ${name} is not likely to reach ${by}, so the teaching needs to change.`;
     case "reached": return `${name} has reached the goal of ${one(g.goal)}. We will set a new one.`;
@@ -23,7 +25,8 @@ const growth = (j: Judged, g: Goal) => {
 
 /** A first draft. The tutor edits it. Every number comes from the same sums as the chart. */
 export function draft(kind: "parents" | "meeting", child: string, practice: string, today: string, parts: Part[]): string {
-  const used = parts.filter((p) => p.scores.length), out: string[] = [];
+  // A score that is still in question stays out of letters.
+  const used = parts.map((p) => ({ ...p, scores: p.scores.filter((s) => !p.judged.doubts.includes(s)) })).filter((p) => p.scores.length), out: string[] = [];
   if (kind === "parents") {
     out.push(`How ${child} is getting on`, `${sayDay(today, true)}`);
     if (!used.length) out.push(`We have not taken any checks with ${child} yet. We will write again when we have.`);
@@ -43,8 +46,8 @@ export function draft(kind: "parents" | "meeting", child: string, practice: stri
       const some = [g.label,
         `Measured in: ${g.unit}. Goal: ${one(g.goal)} by ${sayDay(g.goal_day, true)}.`,
         `Checks: ${scores.length}, from ${sayDay(scores[0].day, true)} to ${sayDay(last.day, true)}. First score ${one(scores[0].score)}, latest ${one(last.score)}.`,
-        `Finding: ${j.head}.${["unclear", "on course", "change"].includes(j.state) ? ` Chance of reaching the goal: ${chanceText(r.chance)}.` : ""}${j.arrives ? ` ${j.arrives}` : ""}`];
-      if (r.used >= 6) some.push(`Growth: ${one(r.growth)} a week, likely between ${one(r.growthLow)} and ${one(r.growthHigh)}.${["reached", "past"].includes(j.state) ? "" : ` Growth needed from here: ${one(r.needed)} a week.`}`);
+        `Finding: ${j.head}.${["unclear", "on course", "change"].includes(j.state) && !j.why ? ` Chance of reaching the goal: ${chanceText(r.chance)}.` : ""}${j.arrives ? ` ${j.arrives}` : ""}${j.why ? ` ${j.text}` : ""}`];
+      if (r.used >= 6) some.push(`Growth${j.why === "slowed" ? " lately" : ""}: ${one(r.growth)} a week, likely between ${one(r.growthLow)} and ${one(r.growthHigh)}.${["reached", "past"].includes(j.state) ? "" : ` Growth needed from here: ${one(r.needed)} a week.`}`);
       if (j.rules && j.checks.length >= 6) some.push(`Common rules, for comparison: three in a row says ${j.rules.three}, four in a row says ${j.rules.four}.`);
       for (const s of p.steps) some.push(`${sayDay(s.day, true)}: ${s.kind === "change" ? "teaching changed" : "reviewed and kept"}. ${s.text}`);
       out.push(some.join("\n"));

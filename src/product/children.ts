@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isDay } from "../engine/days.ts";
-import { type Goal, judge, type Judged, type Score, type Step } from "../engine/judge.ts";
+import { doubtful, type Goal, judge, type Judged, type Score, type Step } from "../engine/judge.ts";
 import { KINDS, kindOf, spreadFor } from "../engine/kinds.ts";
 import type { Line } from "../engine/sheet.ts";
 import { db } from "../server/db.ts";
@@ -33,7 +33,7 @@ export const NewGoal = z.object({
 });
 export const GoalChange = z.object({ goal: Points.positive("The goal must be over 0"), goal_day: Day });
 export const NewScores = z.object({ day: Past, scores: z.array(z.object({ goal_id: z.string(), score: Points })).min(1, "Type at least one score").max(500) });
-export const ScoreChange = z.object({ day: Past, score: Points });
+export const ScoreChange = z.object({ day: Past, score: Points, /** The tutor says that an unlikely score is right. */ sure: z.boolean().optional() });
 export const NewStep = z.object({ goal_id: z.string(), kind: z.enum(["change", "keep"]), day: Past, text: z.string().trim().min(1, "Write a line about it").max(500) });
 export const NewLetter = z.object({ child_id: z.string(), kind: z.enum(["parents", "meeting"]) });
 export const LetterChange = z.object({ body: z.string().trim().min(1, "The letter is empty").max(20_000) });
@@ -89,7 +89,7 @@ export function putScore(ws: Pick<Workspace, "data">, goal: GoalRow, day: string
   const old = ws.data.list<ScoreRow>("score", { where: { goal_id: goal.id, day } })[0];
   if (!old) { ws.data.insert("score", { goal_id: goal.id, day, score }); return "new"; }
   if (old.score === score) return "same";
-  ws.data.update("score", old.id, { score });
+  ws.data.update("score", old.id, { score, sure: 0 });
   return { was: old.score };
 }
 
@@ -104,7 +104,7 @@ export function goalFrom(given: z.infer<typeof NewGoal>) {
 }
 
 const low = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
-export type Plan = { ready: { row: number; goal_id: string; child: string; check: string; day: string; score: number; was: number | null }[]; same: number; faults: { row: number; text: string }[] };
+export type Plan = { ready: { row: number; goal_id: string; child: string; check: string; day: string; score: number; was: number | null; /** Hard to believe next to the others. It is saved, and asked about. */ far: boolean }[]; same: number; faults: { row: number; text: string }[] };
 /** Finds the child and check for each line. Children and goals must exist, because a score without a goal can't be judged. */
 export function matchSheet(ws: Workspace, lines: Line[]): Plan {
   const out: Plan = { ready: [], same: 0, faults: [] }, last = today(ws), seen = new Set<string>();
@@ -124,7 +124,11 @@ export function matchSheet(ws: Workspace, lines: Line[]): Plan {
     seen.add(key);
     const old = ws.data.list<ScoreRow>("score", { where: { goal_id: g.id, day: l.day } })[0];
     if (old?.score === l.score) { out.same++; continue; }
-    out.ready.push({ row: l.row, goal_id: g.id, child: found[0].name, check: g.label, day: l.day, score: l.score, was: old?.score ?? null });
+    out.ready.push({ row: l.row, goal_id: g.id, child: found[0].name, check: g.label, day: l.day, score: l.score, was: old?.score ?? null, far: false });
+  }
+  for (const id of new Set(out.ready.map((r) => r.goal_id))) {
+    const coming = out.ready.filter((r) => r.goal_id === id), g = [...goals.values()].flat().find((x) => x.id === id)!, kept = ws.data.list<ScoreRow>("score", { where: { goal_id: id } }).filter((s) => !coming.some((r) => r.day === s.day));
+    const far = new Set<unknown>(doubtful([...kept, ...coming], g)); for (const r of coming) r.far = far.has(r);
   }
   return out;
 }

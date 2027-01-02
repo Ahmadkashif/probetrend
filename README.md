@@ -44,7 +44,7 @@ Tested on 3,000 made-up children whose true growth is known, checked every week 
 | A spreadsheet trend line | 63% | 97% |
 | Middle of the last three | 74% | 99% |
 
-Against four in a row the gain here is small. It is large after a change of teaching: when the new teaching doesn't work either, probetrend says so for 95% within nine weeks and four in a row for 47%, with about the same false alarms (8% and 7%). It has not been tested on real children's scores. Method, sources and the cases where it does worse: `study/README.md`.
+Against four in a row the gain here is small. It is large after a change of teaching: when the new teaching doesn't work either, probetrend says so for 95% within nine weeks and four in a row for 47%, with about the same false alarms (8% and 7%). Of children who climbed 3 words a week and then stood still for eight weeks, 15% are still told "on course". It has not been tested on real children's scores. Method, sources and the cases where it does worse: `study/README.md`.
 
 ## Where things are
 | Folder | What |

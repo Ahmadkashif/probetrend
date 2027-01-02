@@ -140,3 +140,18 @@ test("the sample is full: every table has rows, and its history has past days", 
 });
 
 test("the growth table is in range", () => { for (const [, fall, spring] of GROWTH) { expect(fall).toBeLessThan(1.3); expect(spring).toBeGreaterThan(0.6); } });
+
+test("a score no child can have jumped to is asked about, in every way it can come in", async () => {
+  const p = await signUp(), { child, goal } = await childWithCheck(p), answer = async () => (await p.ok("GET", `/api/children/${child.id}`)).checks[0];
+  for (const [i, s] of [44, 47, 45, 50, 49, 52].entries()) expect(await p.ok("POST", "/api/scores", { day: day(i + 1), scores: [{ goal_id: goal.id, score: s }] })).toEqual({ added: 1, changed: 0 });
+  await p.ok("POST", "/api/scores", { day: day(7), scores: [{ goal_id: goal.id, score: 530 }] });
+  let c = await answer(); const row = c.scores.find((s: { score: number }) => s.score === 530);
+  expect(c.answer.state).not.toBe("reached"); expect(c.answer.text).toContain("530 on October 23 is not counted");
+  await p.ok("PATCH", `/api/scores/${row.id}`, { day: row.day, score: 530, sure: true }); c = await answer(); expect(c.answer.text).not.toContain("not counted");
+  // Another number on that day is a new question.
+  await p.ok("PATCH", `/api/scores/${row.id}`, { day: row.day, score: 5300 }); expect((await answer()).answer.text).toContain("5300 on October 23 is not counted");
+  await p.ok("PATCH", `/api/scores/${row.id}`, { day: row.day, score: 5300, sure: true }); await p.ok("POST", "/api/scores", { day: row.day, scores: [{ goal_id: goal.id, score: 540 }] }); expect((await answer()).answer.text).toContain("540 on October 23 is not counted");
+  await p.ok("PATCH", `/api/scores/${row.id}`, { day: row.day, score: 54 }); expect((await answer()).answer.text).not.toContain("not counted");
+  const look = await p.ok("POST", "/api/import", { text: `child,date,score\nSECRET-A,${day(8)},55\nSECRET-A,${day(9)},560` }); expect(look.ready.map((r: { far: boolean }) => r.far)).toEqual([false, true]);
+  await p.ok("POST", "/api/import", { text: `child,date,score\nSECRET-A,${day(8)},55\nSECRET-A,${day(9)},560`, save: true }); expect((await answer()).answer.text).toContain("560 on November 6 is not counted");
+});

@@ -109,6 +109,21 @@ test("a tutor's term: child, goal, scores, answer, change, letter", async ({ pag
   expect(errors).toEqual([]);
 });
 
+test("a mistyped score is asked about before it counts", async ({ page }) => {
+  const errors = watch(page), part = page.getByRole("region", { name: "Reading aloud", exact: true });
+  await signUp(page); await addChild(page, "Nell"); const nell = page.url();
+  await setGoal(page, { start: "40", from: ago(9), goal: "68", to: ahead(14) }); await page.getByRole("button", { name: "Set goal" }).click(); await expect(page.getByRole("heading", { name: "Too early to say" })).toBeVisible();
+  const lines = [44, 47, 47, 52, 55, 58, 61].map((s, i) => `Nell,${ago(8 - i)},${s}`);
+  await bringIn(page, ["child,date,score", ...lines, `Nell,${ago(1)},640`].join("\n")); await expect(page.getByRole("row", { name: /640 Is this right\?/ })).toBeVisible(); await checkPage(page);
+  await page.getByRole("button", { name: "Save 8 scores" }).click(); await expect(page.getByText("8 scores saved.")).toBeVisible();
+  await page.goto("/app"); await expect(page.locator(".kid")).toContainText("640 on"); await expect(page.locator(".kid")).toContainText("is not counted until you say it is right"); await checkPage(page);
+  await page.goto(nell); await expect(part.getByRole("heading", { name: "On course" })).toBeVisible(); await expect(part.getByRole("heading", { name: "Is 640 right?" })).toBeVisible(); await expect(part.getByText("Growth now", { exact: true })).toBeVisible(); await checkPage(page);
+  await part.getByLabel("The right score").fill("64"); await part.getByRole("button", { name: "Save the right score" }).click(); await expect(part.getByRole("heading", { name: /Is .* right/ })).toHaveCount(0); await expect(part.getByRole("heading", { name: "On course" })).toBeVisible();
+  // A score that is unlikely and true.
+  await part.getByLabel("Score", { exact: true }).fill("140"); await part.getByRole("button", { name: "Add score" }).click(); await part.getByRole("button", { name: "Yes, 140 is right" }).click(); await expect(part.getByRole("heading", { name: /Is .* right/ })).toHaveCount(0); await expect(page.getByText("All 10 scores")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("every kind of check goes from goal to answer", async ({ page }) => {
   test.setTimeout(180_000);
   await signUp(page);
@@ -126,7 +141,7 @@ test("every kind of check goes from goal to answer", async ({ page }) => {
     await expect(page.getByText("7 scores saved.")).toBeVisible();
     await page.goto("/app"); await page.getByRole("link", { name: /Robin/ }).first().click();
     const part = page.getByRole("region", { name: label, exact: true });
-    await expect(part.getByText("Growth now")).toBeVisible();
+    await expect(part.getByText("Growth now", { exact: true })).toBeVisible();
     await expect(part.getByRole("heading", { name: /On course|Not clear yet/ })).toBeVisible();
   }
   await page.getByRole("button", { name: "Write to the parents" }).click();
@@ -282,6 +297,7 @@ test("wrong password says so", async ({ page }) => {
 });
 
 test("every page is accessible and fits the screen", async ({ page }) => {
+  test.setTimeout(180_000);
   for (const path of ["/", "/how-it-works", "/pricing", "/method", "/help", "/contact", "/privacy", "/terms", "/sign-up", "/sign-in", "/forgot", "/reset", "/no-such-page"]) {
     await page.goto(path);
     if (path === "/help") for (const s of await page.locator("summary").all()) await s.click();

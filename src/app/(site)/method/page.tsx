@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AFTER, HARD, ON_COURSE_RIGHT, RULES, SAID } from "@/product/facts";
+import { AFTER, ASKS, HARD, ON_COURSE_RIGHT, RULES, SAID, STILL } from "@/product/facts";
 export const metadata: Metadata = { title: "How often it is right", description: "How probetrend decides, tested against the usual rules on made-up children with published growth and scatter. Where it is better, and where it is not.", alternates: { canonical: "/method" } };
 export default function Page() {
   return (
@@ -16,7 +16,10 @@ export default function Page() {
         <table><thead><tr><th scope="col">Within nine weeks</th><th scope="col">Still not working, found</th><th scope="col">Working, wrongly told to change</th></tr></thead><tbody><tr data-ours><th scope="row">probetrend</th><td>{AFTER.ours}%</td><td>{AFTER.oursWrong}%</td></tr><tr><th scope="row">Four in a row</th><td>{AFTER.four}%</td><td>{AFTER.fourWrong}%</td></tr><tr><th scope="row">Three in a row</th><td>{AFTER.three}%</td><td>{AFTER.threeWrong}%</td></tr></tbody></table></section>
       <section className="words" aria-labelledby="d"><h2 id="d">How it decides</h2>
         <p>It draws a straight line through all the scores. The line may bend on each day you say the teaching changed. It starts from a neutral guess, that growth is just enough to reach the goal, so a few scores can&apos;t swing it. As scores come in, the guess fades.</p>
-        <p>It also learns how much this child&apos;s scores jump about. From both it works out the chance that the child&apos;s true level will be at the goal on the goal date, if growth goes on as it is. Under 15% it says change something. Over 85% it says on course. Between them it says not clear yet, and about how many more checks it needs.</p></section>
+        <p>It also learns how much this child&apos;s scores jump about. From both it works out the chance that the child&apos;s true level will be at the goal on the goal date, if growth goes on as it is. Under 15% it says change something. Over 85% it says on course. Between them it says not clear yet, and about how many more checks it needs.</p>
+        <p>&quot;On course&quot; also needs a check in the last four weeks, and recent growth. So it looks at the last six checks once more on their own. Of children who climbed three words a week and then stood still for eight weeks, {STILL.now}% are still told they are on course. Without this look it was {STILL.before}%.</p>
+        <p>&quot;Growth now&quot; is what the scores give, without the starting guess. The line on the chart has the guess in it, so after few checks it may rise or fall at another rate.</p>
+        <p>A score far from the others, such as 530 for 53, doesn&apos;t count until you say it is right. With scores as usual that asks about a true score for about {ASKS.children} child in 100 over 15 weeks. It catches nearly every digit typed twice and {ASKS.lost}% of lost digits. Two digits the wrong way round, such as 35 for 53, it catches only {ASKS.swapped}% of the time, because a child can really score that.</p></section>
       <section className="words" aria-labelledby="e"><h2 id="e">What it can&apos;t know</h2>
         <ul><li>Whether a passage was harder than the last one. Use material of equal difficulty.</li><li>That a child was ill or tired. You can delete a score that shouldn&apos;t count.</li><li>Growth that slows as the child gets close to a top score.</li><li>Spells of good or bad weeks. They fool every rule. In our test ours was then wrong for 17%, four in a row for 23%.</li><li>How much scores jump in word lists, spelling, maths facts and accuracy. For these we start from our own guess, and the child&apos;s scores soon correct it.</li></ul></section>
       <section className="words" aria-labelledby="f"><h2 id="f">Where the numbers come from</h2>

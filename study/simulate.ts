@@ -1,5 +1,7 @@
 // Made-up children with known growth, to compare ways of deciding. Numbers for growth and spread come from published studies (see README.md).
 // node study/simulate.ts check | choose | test
+import { addWeeks } from "../src/engine/days.ts";
+import { doubtful } from "../src/engine/judge.ts";
 import { inARow, middleOfThree, plainTrend } from "../src/engine/rules.ts";
 import { median } from "../src/engine/stats.ts";
 import { chanceOf, fit, read, SETTINGS, type Check, type Plan, type Settings } from "../src/engine/trend.ts";
@@ -150,4 +152,37 @@ if (mode === "check") {
   const c = changed(SETTINGS, 9400, 6000);
   console.log("wrongly told", pc(c.wrong), " caught", pc(c.caught), " 'on course' right", pc(c.reach));
   c.bins.forEach((b, i) => console.log(`${i * 20} to ${i * 20 + 20}%`.padEnd(12), "said", pc(b[1] / b[0]), " came true", pc(b[2] / b[0]), ` (${b[0]})`));
+
+  // Added on January 2, 2027. "Before" is the same rule without the look at the last checks.
+  const before = (c: Check[], p: Plan) => c.length >= SETTINGS.least && chanceOf(fit(c, p), p) > SETTINGS.reach, now = (c: Check[], p: Plan) => read(c, p)!.verdict === "on course";
+  console.log("\nClimbed, then stood still for 8 weeks: still told 'on course'. The goal is 8 over the level, 24 weeks, 3000 children each");
+  for (const [up, k] of [[2, 8], [3, 8], [4, 8], [2.5, 10]]) {
+    const r = random(9500); let a = 0, b = 0;
+    for (let i = 0; i < 3000; i++) { const checks = Array.from({ length: k + 9 }, (_, t) => ({ week: t, score: Math.max(0, Math.round(40 + up * Math.min(t, k) + 8 * r.n())) })), plan = { goal: Math.round(48 + up * k), goalWeek: 24, changes: [], spread: 8 }; if (before(checks, plan)) a++; if (now(checks, plan)) b++; }
+    console.log(`${up} a week for ${k} weeks`.padEnd(24), "before", pc(a / 3000), " now", pc(b / 3000));
+  }
+  console.log("\nOne look after 15 weeks: children on course who are told so, and how often 'on course' is right");
+  for (const [i, w] of WORLDS.entries()) {
+    const r = random(9600 + i), n = { on: 0, a: 0, ar: 0, b: 0, br: 0 };
+    for (let k = 0; k < 3000; k++) { const c = child(r, w), checks = c.checks.filter((x) => x.week <= 15); if (c.onCourse) n.on++; if (before(checks, c.plan)) { n.a++; if (c.onCourse) n.ar++; } if (now(checks, c.plan)) { n.b++; if (c.onCourse) n.br++; } }
+    console.log(w.name.padEnd(20), "told: before", pc(n.ar / n.on), " now", pc(n.br / n.on), " right: before", pc(n.ar / n.a), " now", pc(n.br / n.b));
+  }
+  console.log("\nGrowth now, after 12 checks. Goal 1.3 a week, spread 8, 3000 children each: the middle of what was shown, and how far it usually was from the truth");
+  for (const truth of [0, 0.5, 1.3, 2.5]) {
+    const r = random(9700), a: number[] = [], b: number[] = [];
+    for (let i = 0; i < 3000; i++) { const checks = Array.from({ length: 12 }, (_, t) => ({ week: t, score: Math.max(0, Math.round(45 + truth * t + 8 * r.n())) })), v = read(checks, { goal: 76, goalWeek: 24, changes: [], spread: 8 })!; a.push(v.fit.growth); b.push(v.growth); }
+    const say = (x: number[]) => `${(median(x) + 0.0001).toFixed(1).replace("-0.0", "0.0")} give or take ${median(x.map((g) => Math.abs(g - truth))).toFixed(1)}`;
+    console.log(`really ${truth} a week`.padEnd(20), "before", say(a), "  now", say(b));
+  }
+  console.log("\nScores asked about, and slips caught. One score of the first 15 is mistyped");
+  for (const [i, w] of WORLDS.entries()) {
+    const r = random(9800 + i); let seen = 0, asked = 0, kids = 0, kidsAsked = 0; const slips = { "a digit twice": [0, 0], "a digit lost": [0, 0], "two digits swapped": [0, 0] };
+    for (let k = 0; k < 1000; k++) {
+      const c = child(r, w), s = c.checks.filter((x) => x.week <= 14).map((x) => ({ day: addWeeks("2026-09-07", x.week), score: x.score })), g = { goal: c.plan.goal, spread: 8 }, q = doubtful(s, g).length;
+      seen += s.length; asked += q; kids++; if (q) kidsAsked++;
+      const at = Math.floor(r.u() * s.length), t = String(s[at].score); if (t.length !== 2) continue;
+      for (const [n, bad] of [["a digit twice", `${t}${t[1]}`], ["a digit lost", t[0]], ["two digits swapped", t[1] + t[0]]] as const) { if (+bad === s[at].score) continue; slips[n][0]++; const x = s.map((o, j) => (j === at ? { ...o, score: +bad } : o)); if (doubtful(x, g).includes(x[at])) slips[n][1]++; }
+    }
+    console.log(w.name.padEnd(20), `true scores asked about ${(100 * asked / seen).toFixed(2)}%, children asked about ${(100 * kidsAsked / kids).toFixed(1)}%. Caught:`, Object.entries(slips).map(([n, [a, b]]) => `${n} ${pc(b / a).trim()}`).join(", "));
+  }
 }

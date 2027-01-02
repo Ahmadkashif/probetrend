@@ -1,10 +1,10 @@
 # Status
 
-probetrend, first version. Checked December 31, 2026. Port 5216.
+probetrend, first version. Checked December 31, 2026, changed and checked again on January 2, 2027. Port 5216.
 
 ## Tests
-- Unit and API: 109 passed, 14 files, on January 1, 2027, with each workspace on its own time zone.
-- Browser: 18 passed, 9 journeys on laptop and phone, against a production build.
+- Unit and API: 122 passed, 15 files, on January 2, 2027, with each workspace on its own time zone.
+- Browser: 20 passed, 10 journeys on laptop and phone, against a production build. In the last full run 18 passed, and the page check hit its 60 second limit at both sizes on a busy computer. With a limit of 180 seconds it passed at both.
 - `npm audit`: 0 known problems.
 - A backup was restored into an empty folder, and an account in it could sign in and see its child.
 
@@ -23,6 +23,15 @@ probetrend, first version. Checked December 31, 2026. Port 5216.
 | 10 | Export and deletion | Met | API and browser tests |
 | 11 | Plan limits, no payment without keys | Met | `tests/api/plans.test.ts` |
 | 12 | 360 px and laptop, keyboard, no accessibility faults | Met | axe WCAG 2.1 AA on every page, sideways scroll check, cards on the home page moved by pointer and arrow keys |
+
+| 13 | Asks about a score no child can have jumped to; "on course" needs recent checks and recent growth | Met, with limits | `tests/unit/fixes.test.ts`, `tests/api/practice.test.ts`, browser test. 15% of children who climbed 3 a week and then stood still for 8 weeks are still told "on course", before 65% |
+
+## Changed on January 2, 2027
+- A score far from the others, such as 530 for 53, doesn't count until someone corrects it or says it is right. It is asked about however it came in: typed, edited or from a spreadsheet. Scores saved earlier are checked too. Two digits the wrong way round, such as 35 for 53, are caught only 26% of the time.
+- "On course" needs a check in the last four weeks, and the last six checks must point to the goal too. The cost: in the usual case 57% of children who will make it are told "on course" by week 15, before 65%.
+- "Growth now" is the plain trend of the scores, and so is the date in "At this rate". The line on the chart still has the neutral starting guess, because the chance comes from it.
+- A goal more than two years away at the present rate now reads "not in sight". It was five years.
+- `npm run migrate` adds one column, `score.sure`.
 
 ## Not proven
 - **No real child's scores were used.** We found no open set we may use. The study shows how the rules compare when scores behave as published studies say.

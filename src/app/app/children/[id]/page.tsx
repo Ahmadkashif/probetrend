@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Do } from "@/client/account-forms";
 import { Chart, Key } from "@/client/chart";
-import { AddScore, ChildForm, GoalChangeForm, GoalForm, MakeLetter, ScoreRow, StepForm } from "@/client/practice-forms";
+import { AddScore, ChildForm, Doubt, GoalChangeForm, GoalForm, MakeLetter, ScoreRow, StepForm } from "@/client/practice-forms";
 import { addWeeks, sayDay, weeksBetween } from "@/engine/days";
 import { one } from "@/engine/judge";
 import { GROWTH } from "@/engine/kinds";
@@ -19,7 +19,9 @@ function Check({ t, day }: { t: Track; day: string }) {
     <section className="check" aria-labelledby={id} data-state={j.state}>
       <div className="check-top"><h2 id={id}>{g.label}</h2><p>{g.unit}. Goal {one(g.goal)} by {sayDay(g.goal_day, true)}.</p></div>
       <div className="answer" data-state={j.state}><h3>{j.head}</h3><p>{j.text}</p>
-        {live && <dl><div><dt>Growth now</dt><dd>{one(r.growth)} a week</dd></div>{!["past", "reached"].includes(j.state) && <div><dt>Growth needed</dt><dd>{one(r.needed)} a week</dd></div>}<div><dt>One score jumps about</dt><dd>{one(r.fit.spread)} either way</dd></div></dl>}
+        {scores.filter((s) => j.doubts.includes(s)).map((s) => <Doubt key={s.id} id={s.id} day={s.day} score={s.score} says={sayDay(s.day, true)} />)}
+        {live && <dl><div><dt>{j.old ? "Growth until then" : "Growth now"}</dt><dd>{one(r.growth)} a week</dd></div>{!["past", "reached"].includes(j.state) && <div><dt>Growth needed</dt><dd>{one(r.needed)} a week</dd></div>}<div><dt>One score jumps about</dt><dd>{one(r.fit.spread)} either way</dd></div></dl>}
+        {live && !j.why && !j.old && Math.abs(r.fit.growth - r.growth) >= 0.3 && <p className="other">The line on the chart leans toward what the goal needs while checks are few. &quot;Growth now&quot; is from the scores alone.</p>}
         {j.rules && r!.used >= 6 && <p className="other">By the handbook rules: three in a row says {j.rules.three}, four in a row says {j.rules.four}.</p>}
       </div>
       {j.plan && <div className="chart"><Chart checks={j.checks} plan={j.plan} first={j.first!} unit={g.unit} label={g.label} top={g.top} notes={steps.filter((s) => s.kind === "change").map((s) => ({ week: weeksBetween(j.first!, s.day), text: "teaching changed" }))} /><Key /></div>}
@@ -28,7 +30,7 @@ function Check({ t, day }: { t: Track; day: string }) {
         {scores.length > 0 && <div><h3>Write down what you decide</h3><StepForm goalId={g.id} today={day} pressing={j.state === "change"} /></div>}
         {steps.length > 0 && <div><h3>Decisions</h3><ul className="steps">{[...steps].reverse().map((s) => <li key={s.id}><b>{sayDay(s.day)}, {s.kind === "change" ? "teaching changed" : "carried on"}</b> {s.text} <small>{s.by_name}</small> <Do path={`/api/steps/${s.id}`} method="DELETE" confirm="Delete this note? The line will be worked out again.">Delete</Do></li>)}</ul></div>}
       </div>
-      <details><summary>All {scores.length} scores</summary><table className="scores"><caption className="hide">Scores for {g.label}</caption><thead><tr><th scope="col">Day</th><th scope="col">Score</th><th scope="col"><span className="hide">Change</span></th></tr></thead><tbody>{[...scores].reverse().map((s) => <ScoreRow key={s.id} id={s.id} day={s.day} score={s.score} says={sayDay(s.day, true)} />)}</tbody></table></details>
+      <details><summary>All {scores.length} scores</summary><table className="scores"><caption className="hide">Scores for {g.label}</caption><thead><tr><th scope="col">Day</th><th scope="col">Score</th><th scope="col"><span className="hide">Change</span></th></tr></thead><tbody>{[...scores].reverse().map((s) => <ScoreRow key={s.id} id={s.id} day={s.day} score={s.score} says={sayDay(s.day, true)} asked={j.doubts.includes(s)} />)}</tbody></table></details>
       <details open={j.state === "past" || j.state === "reached"}><summary>Change the goal</summary><GoalChangeForm id={g.id} goal={g.goal} day={g.goal_day} /><Do path={`/api/goals/${g.id}`} method="DELETE" confirm={`Delete ${g.label} with all its scores?`}>Delete this check</Do></details>
     </section>
   );

@@ -31,6 +31,7 @@ Tutors give a short check every week: a minute of reading aloud, a list of made-
 | 10 | Whole practice can be exported and deleted. A child can be deleted with everything about them |
 | 11 | Plan limits hold, and nobody can pay until keys are set |
 | 12 | The whole journey works at 360 px and on a laptop, by keyboard, with no accessibility faults |
+| 13 | A score that no child can have jumped to is asked about before it counts, however it came in. "On course" needs a check in the last four weeks and recent growth |
 
 ## What is out
 - Test materials. The practice uses checks it has the right to use. We supply no passages, word lists or norms.

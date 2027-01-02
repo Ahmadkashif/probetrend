@@ -11,7 +11,7 @@ export type Plan = {
   /** How far one score usually sits from the child's true level, before we have seen this child. */
   spread: number;
 };
-export type Settings = { least: number; short: number; reach: number; growthSpread: number; changedSpread: number; trust: number };
+export type Settings = { least: number; short: number; reach: number; growthSpread: number; changedSpread: number; trust: number; recent: number; lately: number };
 
 /** Chosen on the practice set in study/, then tried once on the test set. */
 export const SETTINGS: Settings = {
@@ -27,6 +27,8 @@ export const SETTINGS: Settings = {
   changedSpread: 0.2,
   /** How many checks' worth of trust to put in the usual spread. */
   trust: 6,
+  /** "On course" is also tried on the last checks alone: this many, and the chance that they must still give. */
+  recent: 6, lately: 0.7,
 };
 
 export type Fit = {
@@ -86,11 +88,27 @@ export type Reading = {
   used: number;
   /** About how many more weekly checks until it can be judged. Null when that is after the goal date. */
   more: number | null;
-  /** Weeks from the first check until the goal is reached at this growth: middle and the 80% range. Null means not in sight. */
-  arrives: { middle: number | null; early: number | null; late: number | null };
+  /** Weeks from the first check until the goal is reached at this growth. Null means not in sight: more than two years away. */
+  arrives: number | null;
+  /** What the scores themselves give since the teaching last changed, and the 80% range. No starting guess in it. When `slowed`, of the last checks only. */
   growth: number; growthLow: number; growthHigh: number; needed: number;
+  /** All checks together say "on course", but the last ones alone don't. */
+  slowed: boolean;
   fit: Fit;
 };
+
+/** Chance of reaching the goal when the line may also bend before the last checks, so that earlier growth doesn't vouch for a child who stands still. Null with too few checks. */
+function lately(checks: Check[], plan: Plan, set: Settings): number | null {
+  const at = checks.length >= set.recent + 4 ? checks[checks.length - set.recent - 1].week : -1;
+  if (at <= Math.max(0, ...plan.changes) + 2) return null;
+  // Twice the usual freedom, because nobody said that anything changed.
+  return chanceOf(fit(checks, { ...plan, changes: [...plan.changes, at] }, { ...set, changedSpread: 2 * set.changedSpread }), plan);
+}
+/** The plain trend through some checks: its slope, and how far that may be off for one unit of spread. */
+function slope(checks: Check[]) {
+  const n = checks.length, mw = checks.reduce((s, c) => s + c.week, 0) / n, ms = checks.reduce((s, c) => s + c.score, 0) / n, wide = checks.reduce((s, c) => s + (c.week - mw) ** 2, 0);
+  return n < 2 ? null : { growth: checks.reduce((s, c) => s + (c.week - mw) * (c.score - ms), 0) / wide, error: 1 / Math.sqrt(wide) };
+}
 
 export function read(all: Check[], plan: Plan, set = SETTINGS): Reading | null {
   const checks = [...all].sort((a, b) => a.week - b.week);
@@ -98,12 +116,13 @@ export function read(all: Check[], plan: Plan, set = SETTINGS): Reading | null {
   const f = fit(checks, plan, set), now = checks[checks.length - 1].week;
   const from = Math.max(0, ...plan.changes);
   // A check on the day of a change was still taught the old way.
-  const used = plan.changes.length ? checks.filter((c) => c.week > from).length : checks.length;
+  const since = plan.changes.length ? checks.filter((c) => c.week > from) : checks, used = since.length;
   const end = f.at(plan.goalWeek), chance = chanceOf(f, plan);
-  const verdict: Verdict = used < set.least ? "early" : chance < set.short ? "change" : chance > set.reach ? "on course" : "unclear";
+  const first: Verdict = used < set.least ? "early" : chance < set.short ? "change" : chance > set.reach ? "on course" : "unclear";
+  const late = first === "on course" ? lately(checks, plan, set) : null, slowed = late !== null && late < set.lately, verdict: Verdict = slowed ? "unclear" : first;
 
   let more: number | null = null;
-  if (verdict === "early" || verdict === "unclear") {
+  if (first === "early" || first === "unclear") {
     const left = Math.floor(plan.goalWeek - now), need = Math.max(1, set.least - used);
     // The next scores could fall either way. Find how many it takes until an answer is as likely as not.
     // The 0.6: a child's chance of having crossed a line at some week by then is higher than the chance of being over it exactly then.
@@ -115,15 +134,12 @@ export function read(all: Check[], plan: Plan, set = SETTINGS): Reading | null {
     }
   }
   const t = tAt(0.9, f.df);
-  const cross = (side: number) => {
-    for (let w = now; w <= now + 260; w += 0.25) { const v = f.at(w); if (v.middle + side * t * v.error >= plan.goal) return w; }
-    return null;
-  };
-  const here = f.at(now);
+  const here = f.at(now), plain = slope(slowed ? checks.slice(-set.recent - 1) : since) ?? { growth: f.growth, error: f.growthError / f.spread }, off = t * plain.error * f.spread;
+  const wait = here.middle >= plan.goal ? 0 : plain.growth > 0 ? (plan.goal - here.middle) / plain.growth : Infinity;
   return {
-    verdict, chance, used, more, fit: f,
-    arrives: { middle: cross(0), early: cross(1), late: cross(-1) },
-    growth: f.growth, growthLow: f.growth - t * f.growthError, growthHigh: f.growth + t * f.growthError,
+    verdict, chance, used, more, fit: f, slowed,
+    arrives: wait <= 104 ? now + wait : null,
+    growth: plain.growth, growthLow: plain.growth - off, growthHigh: plain.growth + off,
     needed: (plan.goal - here.middle) / Math.max(plan.goalWeek - now, 1e-9),
   };
 }

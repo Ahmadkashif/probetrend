@@ -79,12 +79,19 @@ export function AddScore({ goalId, today, top }: { goalId: string; today: string
     <Field label="Score" name="score" type="number" min={0} max={top ?? undefined} step="any" inputMode="decimal" /><Field label="Day" name="day" type="date" defaultValue={today} />
   </Form>;
 }
-export function ScoreRow({ id, day, score, says }: { id: string; day: string; score: number; says: string }) {
+/** A score that can hardly be right: say that it is, or put the right one in. */
+export function Doubt({ id, day, score, says }: { id: string; day: string; score: number; says: string }) {
+  const [error, setError] = useState("");
+  return <div className="doubt"><h3>Is {score} right?</h3><p>The score of {says} is far from the others, so it is not counted yet.</p>
+    <Form button="Save the right score" className="row" action={async (v) => { await send(`/api/scores/${id}`, { day, score: Number(v.score) }, "PATCH"); reload(); }}><Field label="The right score" name="score" type="number" min={0} step="any" inputMode="decimal" /></Form>
+    <p><button type="button" className="plain" onClick={async () => { try { await send(`/api/scores/${id}`, { day, score, sure: true }, "PATCH"); reload(); } catch (e) { setError((e as Error).message); } }}>Yes, {score} is right</button><span role="alert">{error}</span></p></div>;
+}
+export function ScoreRow({ id, day, score, says, asked }: { id: string; day: string; score: number; says: string; asked?: boolean }) {
   const [edit, setEdit] = useState(false), [error, setError] = useState("");
   if (edit) return <tr><td colSpan={3}><Form button="Save" className="row" action={async (v) => { await send(`/api/scores/${id}`, { day: v.day, score: Number(v.score) }, "PATCH"); reload(); }}>
     <Field label="Day" name="day" type="date" defaultValue={day} /><Field label="Score" name="score" type="number" min={0} step="any" defaultValue={score} /></Form>
     <button type="button" className="plain" onClick={async () => { try { await send(`/api/scores/${id}`, undefined, "DELETE"); reload(); } catch (e) { setError((e as Error).message); } }}>Delete this score</button> <button type="button" className="plain" onClick={() => setEdit(false)}>Close</button><span role="alert">{error}</span></td></tr>;
-  return <tr><th scope="row">{says}</th><td>{score}</td><td><button type="button" className="plain" onClick={() => setEdit(true)}>Edit<span className="hide"> score of {says}</span></button></td></tr>;
+  return <tr><th scope="row">{says}</th><td>{score}{asked && <small> not counted</small>}</td><td><button type="button" className="plain" onClick={() => setEdit(true)}>Edit<span className="hide"> score of {says}</span></button></td></tr>;
 }
 
 export function StepForm({ goalId, today, pressing }: { goalId: string; today: string; pressing: boolean }) {
@@ -120,7 +127,7 @@ export function MakeLetter({ childId, kind, children }: { childId: string; kind:
   return <span><button type="button" onClick={async () => { try { go(`/app/letters/${(await send<{ letter: { id: string } }>("/api/letters", { child_id: childId, kind })).letter.id}`); } catch (e) { setError((e as Error).message); } }}>{children}</button><span role="alert">{error}</span></span>;
 }
 
-type Look = { ready: { row: number; child: string; check: string; day: string; score: number; was: number | null }[]; same: number; faults: { row: number; text: string }[]; dayFirst: boolean };
+type Look = { ready: { row: number; child: string; check: string; day: string; score: number; was: number | null; far: boolean }[]; same: number; faults: { row: number; text: string }[]; dayFirst: boolean };
 export function ImportForm() {
   const [text, setText] = useState(""), [look, setLook] = useState<Look | null>(null), [done, setDone] = useState(""), dates = useId(), [order, setOrder] = useState("month");
   const change = (t: string) => { setText(t); setLook(null); setDone(""); };
@@ -137,7 +144,8 @@ export function ImportForm() {
         {look.faults.length > 0 && <><ul className="faults">{look.faults.slice(0, 50).map((f, i) => <li key={i}><b>Line {f.row}.</b> {f.text}</li>)}</ul><p>Nothing is saved until every line is right. Fix them above or in your sheet.</p></>}
         {look.same > 0 && <p>{look.same} {look.same === 1 ? "score is" : "scores are"} already here.</p>}
         {look.dayFirst && <p>Read with the day first.</p>}
-        {look.ready.length > 0 && <div className="scroll"><table><caption>{look.ready.length} {look.ready.length === 1 ? "score" : "scores"} to save</caption><thead><tr><th>Child</th><th>Check</th><th>Day</th><th>Score</th></tr></thead><tbody>{look.ready.slice(0, 200).map((r) => <tr key={r.row}><td>{r.child}</td><td>{r.check}</td><td>{r.day}</td><td>{r.score}{r.was !== null && ` (was ${r.was})`}</td></tr>)}</tbody></table></div>}
+        {look.ready.length > 0 && <div className="scroll"><table><caption>{look.ready.length} {look.ready.length === 1 ? "score" : "scores"} to save</caption><thead><tr><th>Child</th><th>Check</th><th>Day</th><th>Score</th></tr></thead><tbody>{look.ready.slice(0, 200).map((r) => <tr key={r.row}><td>{r.child}</td><td>{r.check}</td><td>{r.day}</td><td>{r.score}{r.was !== null && ` (was ${r.was})`}{r.far && <b> Is this right?</b>}</td></tr>)}</tbody></table></div>}
+        {look.ready.some((r) => r.far) && <p>A score marked &quot;Is this right?&quot; is far from the child&apos;s others. Fix it above, or save it and answer on the child&apos;s page. Until then it is not counted.</p>}
         {look.ready.length > 0 && !look.faults.length && <Form button={`Save ${look.ready.length} ${look.ready.length === 1 ? "score" : "scores"}`} action={async () => { const { saved } = await send<{ saved: number }>("/api/import", { text, dates: order, save: true }); change(""); setDone(`${saved} ${saved === 1 ? "score" : "scores"} saved.`); }} />}
       </section>}
       <p role="status" className="saved">{done}</p>
