@@ -87,7 +87,7 @@ Is the stated chance right? Usual, slow, jumpy and missed-week children, after 8
 80 to 100%   said   92%  came true   90%  (3431)
 
 Weekly from week 6 to 14: children told 'on course' who were
-told 1013 right   92%
+told 1009 right   92%
 'About N more checks', said after 6 checks (2818 children): the real wait minus N, tenth -2, middle 1, ninetieth 9
 
 Teaching changed at week 9, slow before (0.5 a week). Weekly until 9 weeks after the change
@@ -101,3 +101,39 @@ wrongly told   20%  caught   88%  'on course' right   92%
 40 to 60%    said   50%  came true   56%  (1246)
 60 to 80%    said   70%  came true   74%  (1154)
 80 to 100%   said   93%  came true   94%  (2249)
+
+Climbed, then stood still for 8 weeks: still told 'on course'. The goal is 8 over the level, 24 weeks, 3000 children each
+2 a week for 8 weeks     before   30%  now    9%
+3 a week for 8 weeks     before   65%  now   15%
+4 a week for 8 weeks     before   88%  now   18%
+2.5 a week for 10 weeks  before   56%  now   10%
+
+One look after 15 weeks: children on course who are told so, and how often 'on course' is right
+usual                told: before   65%  now   57%  right: before   98%  now   99%
+steady scores        told: before   68%  now   63%  right: before   99%  now   99%
+jumpy scores         told: before   59%  now   47%  right: before   96%  now   96%
+short plan           told: before   70%  now   66%  right: before   96%  now   97%
+school year          told: before   62%  now   51%  right: before   96%  now   97%
+slow growth          told: before   53%  now   41%  right: before   88%  now   91%
+one in five missed   told: before   60%  now   55%  right: before   97%  now   97%
+one in twelve odd    told: before   58%  now   49%  right: before   95%  now   96%
+good and bad spells  told: before   65%  now   56%  right: before   94%  now   95%
+stops growing        told: before   98%  now   61%  right: before   20%  now   27%
+
+Growth now, after 12 checks. Goal 1.3 a week, spread 8, 3000 children each: the middle of what was shown, and how far it usually was from the truth
+really 0 a week      before 0.6 give or take 0.7   now 0.0 give or take 0.5
+really 0.5 a week    before 0.9 give or take 0.4   now 0.5 give or take 0.5
+really 1.3 a week    before 1.2 give or take 0.3   now 1.3 give or take 0.5
+really 2.5 a week    before 1.8 give or take 0.7   now 2.5 give or take 0.5
+
+Scores asked about, and slips caught. One score of the first 15 is mistyped
+usual                true scores asked about 0.07%, children asked about 1.0%. Caught: a digit twice 100%, a digit lost 83%, two digits swapped 26%
+steady scores        true scores asked about 0.00%, children asked about 0.0%. Caught: a digit twice 100%, a digit lost 94%, two digits swapped 26%
+jumpy scores         true scores asked about 0.33%, children asked about 4.6%. Caught: a digit twice 100%, a digit lost 61%, two digits swapped 17%
+short plan           true scores asked about 0.08%, children asked about 1.2%. Caught: a digit twice 100%, a digit lost 83%, two digits swapped 19%
+school year          true scores asked about 0.06%, children asked about 0.9%. Caught: a digit twice 100%, a digit lost 83%, two digits swapped 22%
+slow growth          true scores asked about 0.09%, children asked about 1.3%. Caught: a digit twice 100%, a digit lost 80%, two digits swapped 17%
+one in five missed   true scores asked about 0.07%, children asked about 0.9%. Caught: a digit twice 100%, a digit lost 84%, two digits swapped 20%
+one in twelve odd    true scores asked about 0.35%, children asked about 4.9%. Caught: a digit twice 100%, a digit lost 77%, two digits swapped 19%
+good and bad spells  true scores asked about 0.03%, children asked about 0.4%. Caught: a digit twice 100%, a digit lost 88%, two digits swapped 20%
+stops growing        true scores asked about 0.08%, children asked about 1.1%. Caught: a digit twice 100%, a digit lost 83%, two digits swapped 23%

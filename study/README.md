@@ -35,5 +35,22 @@ Usual case, 24 weeks:
 - "On course" was right for 92%.
 - "About N more checks" is right in the middle to one week, but one time in ten it takes nine weeks more than said.
 
+## Changed on January 2, 2027
+Three faults were found in use: a typing slip counted as a score, a child who had stopped growing could still be "on course", and "Growth now" was pulled toward what the goal needs. The changed method ran on the same made-up children. Every table above came out the same, because the chance and "change something" are worked out as before. What did change, in `results/test.txt`:
+
+| | Before | Now |
+|---|---|---|
+| Climbed 3 words a week for 8 weeks, then stood still for 8: still told "on course" | 65% | 15% |
+| The same after 4 a week, where the climb was steepest | 88% | 18% |
+| Usual case after 15 weeks: children on course who are told so | 65% | 57% |
+| The same, slow growth | 53% | 41% |
+| "On course" was right, usual case after 15 weeks | 98% | 99% |
+| "Growth now" for a child who really stands still, goal 1.3 a week, 12 checks: the middle of what is shown | 0.6 | 0.0 |
+| "Growth now": how far it usually is from the truth when growth is just what the goal needs | 0.3 | 0.5 |
+
+- So "on course" now comes later for some children who will make it. They read "not clear yet" for longer.
+- "Growth now" no longer leans toward the goal, but it moves about more for a child who grows about as planned. The meeting page gives the range.
+- Questions about scores: in the usual case one child in 100 is asked about a true score within 15 weeks, with very jumpy scores about 5 in 100. A digit typed twice was always caught, a lost digit 83% of the time, two digits the wrong way round 26%.
+
 ## What it can't show
 Real children have holidays, illness, harder and easier passages, and growth that is not a straight line. The settings were chosen on the same kind of made-up children as the test, with other random numbers.

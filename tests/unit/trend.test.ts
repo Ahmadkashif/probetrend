@@ -7,7 +7,7 @@ import { draft } from "@/engine/letter";
 import { aim, inARow } from "@/engine/rules";
 import { tAt, tBelow } from "@/engine/stats";
 import { fit, read, type Plan } from "@/engine/trend";
-import { AFTER, HARD, ON_COURSE_RIGHT, RULES, SAID } from "@/product/facts";
+import { AFTER, ASKS, HARD, ON_COURSE_RIGHT, RULES, SAID, STILL } from "@/product/facts";
 import { KIDS } from "@/product/seed";
 
 const day0 = "2026-09-07";
@@ -158,4 +158,7 @@ test("figures on the website are the ones in the study's results", () => {
   const hard = text.split("Teaching changed at a week from")[1].split("\n");
   expect(nums(hard[1]).slice(0, 2)).toEqual([HARD.wrong, HARD.caught]);
   expect(nums(hard.find((l) => l.startsWith("40 to 60%"))!)[2]).toBe(HARD.fifty);
+  const find = (s: string) => nums(text.split("\n").filter((l) => l.startsWith(s)).at(-1)!);
+  expect(find("3 a week for 8 weeks")).toEqual([STILL.before, STILL.now]);
+  expect(text.split("slips caught")[1].split("\n").find((l) => l.startsWith("usual"))).toMatch(new RegExp(`children asked about ${ASKS.children}\\.0%.*twice ${ASKS.twice}%.*lost ${ASKS.lost}%.*swapped ${ASKS.swapped}%`));
 });
